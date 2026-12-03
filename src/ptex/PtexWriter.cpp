@@ -650,17 +650,12 @@ bool PtexMainWriter::writeFace(int faceid, const FaceInfo& f, const void* data, 
     data = face.faceData[0].data();
     stride = rowlen;
 
-    // premultiply into temp copy (if needed)
-    std::vector<std::byte> premultData;
-    if (_header.hasAlpha()) {
-        // copy to temp buffer, and premultiply alpha
-        premultData = face.faceData[0];
-        PtexUtils::multalpha(premultData.data(), res.size64(), datatype(), _header.nchannels,
-                             _header.alphachan);
-        data = premultData.data();
-    }
-
-    // generate reductions (as needed)
+    // Generate reductions directly from the stored (unmultiplied/straight)
+    // level-0 data.  Every level in the file therefore shares the same alpha
+    // convention as level 0, and the averaged constant value below is consistent
+    // with the reductions.  Alpha premultiplication is a read-time conversion
+    // performed by PtexReader when the caller requests it, so the write path
+    // must not multiply (and then divide) alpha itself.
     libdeflate_compressor* compressor = getCompressor();
     for (int level = 1; level < nlevels; level++) {
         Ptex::Res nextres((int8_t)(res.ulog2-1), (int8_t)(res.vlog2-1));
@@ -674,10 +669,6 @@ bool PtexMainWriter::writeFace(int faceid, const FaceInfo& f, const void* data, 
 
     // compute and store constant value from last level (note: level 0 would be more accurate, but slower)
     storeConstValue(faceid, data, stride, res);
-
-    // free premultData (if allocated) as it is no longer needed
-    premultData.clear();
-    premultData.shrink_to_fit();
 
     // compress face data for each level
     for (int level = 0; level < nlevels; level++) {
@@ -708,12 +699,16 @@ bool PtexMainWriter::writeConstantFace(int faceid, const FaceInfo& f, const void
 
 void PtexMainWriter::storeConstValue(int faceid, const void* data, int stride, Res res)
 {
-    // compute average value and store in _constdata block
+    // compute average value and store in _constdata block.
+    // The averaged data uses the same unmultiplied-alpha convention as every
+    // other stored level; PtexReader applies premultiplication on read when
+    // requested.  In particular, no divalpha() is needed here: the reduction
+    // chain was generated from straight data, so dividing by alpha would both
+    // lose transparent-edge colors (where alpha is zero) and double-apply the
+    // alpha conversion that the reader may perform.
     std::byte* constdata = &_constdata[faceid*_pixelSize];
     PtexUtils::average(data, stride, res.u(), res.v(), constdata,
                        datatype(), _header.nchannels);
-    if (_header.hasAlpha())
-        PtexUtils::divalpha(constdata, 1, datatype(), _header.nchannels, _header.alphachan);
 }
 
 

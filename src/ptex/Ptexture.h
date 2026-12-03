@@ -468,11 +468,18 @@ class PtexTexture {
         If an error occurs, an error message will be stored in the
         error string param and a null pointer will be returned.
 
-        If the premultiply param is set to true and the texture file has a specified alpha channel,
-        then all data stored in the file will be multiplied by alpha when read from disk.  If premultiply
-        is false, then the full-resolution textures will be returned as stored on disk which is assumed
-        to be unmultiplied.  Reductions (both stored mip-maps and dynamically generated reductions) are
-        always premultiplied with alpha.  See PtexWriter for more information about alpha channels.
+        Ptex files with a specified alpha channel store unmultiplied
+        (straight) alpha data at every resolution: the full-resolution face,
+        all stored mip-maps and the per-face constant/average values all share
+        the same convention, and reductions are plain reductions of the stored
+        data.  If the premultiply param is set to true, every data path returned
+        by the reader (full resolution, stored mip-maps, dynamically generated
+        reductions, tiles and constant values) is multiplied by alpha when read;
+        each pixel is converted exactly once.  If premultiply is false (the
+        default), data is returned exactly as stored, so a write followed by a
+        read returns the original straight-alpha pixel values without any
+        repeated multiply/divide.  See PtexWriter for more information about
+        alpha channels.
     */
     PTEXAPI static PtexTexture* open(const char* path, Ptex::String& error, bool premultiply=0);
 
@@ -705,10 +712,12 @@ class PtexCache {
         the cache is unlimited.
 
         @param premultiply If true, textures will be premultiplied by
-        the alpha channel (if any) when read from disk.  For authoring
-        purposes, this should generally be set to false, and for
-        rendering purposes, this should generally be set to true.  See
-        PtexTexture and PtexWriter for more details.
+        the alpha channel (if any) when read from disk at every resolution
+        (full res, stored mip-maps and dynamic reductions).  For authoring
+        purposes, this should generally be set to false so the stored
+        unmultiplied values are preserved, and for rendering purposes, this
+        should generally be set to true.  See PtexTexture and PtexWriter for
+        more details.
 
         @param inputHandler If specified, all input calls made through this cache will
         be directed through the handler.
@@ -805,15 +814,20 @@ class PtexCache {
    @brief Interface for writing data to a ptex file.
 
    Note: if an alpha channel is specified, then the textures being
-   written to the file are expected to have unmultiplied-alpha data.
-   Generated mipmaps will be premultiplied by the Ptex library.  On
-   read, PtexTexture will (if requested) premultiply all textures by
-   alpha when getData is called; by default only reductions are
-   premultiplied.  If the source textures are already premultiplied,
-   then alphachan can be set to -1 and the library will just leave all
-   the data as-is.  The only reason to store unmultiplied-alpha
-   textures in the file is to preserve the original texture data for
-   later editing.
+   written to the file are expected to have unmultiplied-alpha (straight)
+   data.  The writer stores that convention consistently at every
+   resolution: level 0, the generated mip-maps (plain reductions of the
+   unmultiplied data), and the per-face constant/average values all keep
+   the original alpha semantics, so transparent-edge colors are preserved
+   by reductions.  The library does not multiply or divide alpha while
+   writing.  On read, PtexTexture will (if the premultiply parameter is
+   set) premultiply all data -- full resolution, stored mip-maps and
+   dynamically generated reductions alike -- by alpha exactly once; by
+   default the stored unmultiplied values are returned.  If the source
+   textures are already premultiplied, then alphachan can be set to -1
+   and the library will just leave all the data as-is.  The reason to
+   store unmultiplied-alpha textures in the file is to preserve the
+   original texture data for later editing.
 */
 
 class PtexWriter {

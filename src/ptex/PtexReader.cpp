@@ -638,7 +638,11 @@ void PtexReader::readFaceData(FilePos pos, FaceDataHeader fdh, Res res, int leve
             newface = cf;
             newMemUsed = sizeof(ConstantFace) + _pixelsize;
             readBlock(cf->data(), _pixelsize);
-            if (levelid==0 && _premultiply && _header.hasAlpha())
+            // Constant blocks appear at every level (including constant tiles
+            // inside tiled mip levels).  All stored data uses the same
+            // unmultiplied-alpha convention, so premultiply here regardless
+            // of level id when the caller requested premultiplied output.
+            if (_premultiply && _header.hasAlpha())
                 PtexUtils::multalpha(cf->data(), 1, datatype(),
                                      _header.nchannels, _header.alphachan);
         }
@@ -673,7 +677,10 @@ void PtexReader::readFaceData(FilePos pos, FaceDataHeader fdh, Res res, int leve
             PtexUtils::interleave(tmp, uw * DataSize(datatype()), uw, vw,
                                   pf->data(), uw * _pixelsize,
                                   datatype(), _header.nchannels);
-            if (levelid==0 && _premultiply && _header.hasAlpha())
+            // Stored levels (full resolution and mip-maps alike) all use the
+            // same unmultiplied-alpha convention; premultiply on decode for
+            // every level when the reader was requested to premultiply.
+            if (_premultiply && _header.hasAlpha())
                 PtexUtils::multalpha(pf->data(), npixels, datatype(),
                                      _header.nchannels, _header.alphachan);
             if (useNew) delete [] tmp;
