@@ -191,14 +191,32 @@ void PtexMainWriter::release()
 
 bool PtexMainWriter::storeFaceInfo(int faceid, FaceInfo& f, const FaceInfo& src, int flags)
 {
+    // check faceid range
     if (faceid < 0 || size_t(faceid) >= _header.nfaces) {
         setError("PtexWriter error: faceid out of range");
         return 0;
     }
 
-    if (_header.meshtype == mt_triangle && (f.res.ulog2 != f.res.vlog2)) {
+    // negative log2 resolution values are reserved for internal use
+    if (src.res.ulog2 < 0 || src.res.vlog2 < 0) {
+        setError("PtexWriter error: invalid face resolution");
+        return 0;
+    }
+
+    // triangle faces require symmetric (u == v) resolution
+    if (_header.meshtype == mt_triangle && (src.res.ulog2 != src.res.vlog2)) {
         setError("PtexWriter error: asymmetric face res not supported for triangle textures");
         return 0;
+    }
+
+    // check adjacent face ids (-1 == no adjacent face)
+    int nedges = (_header.meshtype == mt_triangle) ? 3 : 4;
+    for (int eid = 0; eid < nedges; eid++) {
+        int afid = src.adjfaces[eid];
+        if (afid != -1 && (afid < 0 || uint32_t(afid) >= _header.nfaces)) {
+            setError("PtexWriter error: adjacent face id out of range");
+            return 0;
+        }
     }
 
     // copy all values
@@ -606,6 +624,10 @@ bool PtexMainWriter::close(Ptex::String& error)
             unlink(_newpath.c_str());
         }
     }
+    else {
+        // don't leave a half-written temp file behind
+        unlink(_newpath.c_str());
+    }
     if (!_ok) getError(error);
     return _ok;
 }
@@ -614,8 +636,18 @@ bool PtexMainWriter::writeFace(int faceid, const FaceInfo& f, const void* data, 
 {
     if (!_ok) return false;
 
+    // range check needed before indexing into the per-face records
+    if (faceid < 0 || size_t(faceid) >= _header.nfaces) {
+        setError("PtexWriter error: faceid out of range");
+        return false;
+    }
+
     FaceRec& face = _faces[faceid];
     AutoMutex lock(face.mutex);
+
+    // validate and store face info before touching any pixel data;
+    // the resolution check also guarantees the buffer sizing below is safe
+    if (!storeFaceInfo(faceid, _faceinfo[faceid], f)) return false;
 
     // reset face data in case it was written previously
     face.faceData.clear();
@@ -626,13 +658,11 @@ bool PtexMainWriter::writeFace(int faceid, const FaceInfo& f, const void* data, 
 
     // handle constant case
     if (PtexUtils::isConstant(data, stride, f.res.u(), f.res.v(), _pixelSize)) {
-        return writeConstantFace(faceid, f, data);
+        // re-store face info with the constant flag applied consistently
+        if (!storeFaceInfo(faceid, _faceinfo[faceid], f, FaceInfo::flag_constant)) return false;
+        memcpy(&_constdata[faceid*_pixelSize], data, _pixelSize);
+        return true;
     }
-
-    // non-constant case, ...
-
-    // check and store face info
-    if (!storeFaceInfo(faceid, _faceinfo[faceid], f)) return false;
 
     // determine how many mipmap levels for face
     int nlevels = 1;
@@ -731,18 +761,19 @@ void PtexMainWriter::finish()
                 // update faceinfo and copy face data
                 const Ptex::FaceInfo& info = _reader->getFaceInfo(faceid);
                 if (info.isConstant()) {
-                    storeFaceInfo(faceid, _faceinfo[faceid], info, FaceInfo::flag_constant);
+                    if (!storeFaceInfo(faceid, _faceinfo[faceid], info, FaceInfo::flag_constant)) return;
                 } else if (_genmipmaps && !_reader->hasMipMaps()) {
                     // read uncompressed data and generate mipmaps
                     size_t size = _pixelSize * info.res.size64();
                     char* data = new char [size];
                     _reader->getData(faceid, data, 0);
-                    writeFace(faceid, info, data, 0);
+                    bool ok = writeFace(faceid, info, data, 0);
                     delete [] data;
+                    if (!ok) return;
                 } else {
                     // read compressed data, including mipmaps if any
                     FaceRec& face = _faces[faceid];
-                    storeFaceInfo(faceid, _faceinfo[faceid], info);
+                    if (!storeFaceInfo(faceid, _faceinfo[faceid], info)) return;
                     int nlevels = 1;
                     if (_genmipmaps) {
                         nlevels += std::max(0, std::min(info.res.ulog2, info.res.vlog2) - MinReductionLog2);
