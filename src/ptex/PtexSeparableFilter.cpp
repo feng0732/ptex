@@ -349,62 +349,66 @@ void PtexSeparableFilter::apply(PtexSeparableKernel& k, int faceid, const Ptex::
 
     if (k.uw <= 0 || k.vw <= 0) return;
 
+    // allocate temporary result for tanvec mode (if needed)
+    // tangent-vector data is always stored relative to the face it belongs
+    // to, so data sampled from a rotated (adjacent) face must be rotated
+    // into the current face's parameter direction before it is accumulated.
+    // this applies regardless of whether the data is constant or at a
+    // lower resolution: the storage representation must not change the
+    // physical direction semantics.
+    bool tanvecMode = (_efm == efm_tanvec) && (_nchan >= 2) && (k.rot > 0);
+    float* result = tanvecMode ? (float*) alloca(sizeof(float)*_nchan) : _result;
+    if (tanvecMode) memset(result, 0, sizeof(float)*_nchan);
+
     if (f.isConstant() ||
         ( (k.res.ulog2 == 0 || f.res.ulog2 == 0) &&
           (k.res.vlog2 == 0 || f.res.vlog2 == 0) ))
     {
         // texture is constant, or kernel will be after downresing to texture res
-        k.applyConst(_result, (char*)_tx->getConstantData(faceid) +_firstChanOffset, _dt, _nchan);
-        return;
+        k.applyConst(result, (char*)_tx->getConstantData(faceid) +_firstChanOffset, _dt, _nchan);
     }
+    else {
+        // downres kernel if needed
+        while (k.res.ulog2 > f.res.ulog2) k.downresU();
+        while (k.res.vlog2 > f.res.vlog2) k.downresV();
 
-    // downres kernel if needed
-    while (k.res.ulog2 > f.res.ulog2) k.downresU();
-    while (k.res.vlog2 > f.res.vlog2) k.downresV();
+        // get face data, and apply
+        PtexPtr<PtexFaceData> dh ( _tx->getData(faceid, k.res) );
+        if (!dh) return;
 
-    // get face data, and apply
-    PtexPtr<PtexFaceData> dh ( _tx->getData(faceid, k.res) );
-    if (!dh) return;
-
-    if (dh->isConstant()) {
-        k.applyConst(_result, (char*)dh->getData()+_firstChanOffset, _dt, _nchan);
-        return;
-    }
-
-    // allocate temporary result for tanvec mode (if needed)
-    bool tanvecMode = (_efm == efm_tanvec) && (_nchan >= 2) && (k.rot > 0);
-    float* result = tanvecMode ? (float*) alloca(sizeof(float)*_nchan) : _result;
-    if (tanvecMode) memset(result, 0, sizeof(float)*_nchan);
-
-    if (dh->isTiled()) {
-        Ptex::Res tileres = dh->tileRes();
-        PtexSeparableKernel kt;
-        kt.res = tileres;
-        int tileresu = tileres.u();
-        int tileresv = tileres.v();
-        int ntilesu = k.res.u() / tileresu;
-        for (int v = k.v, vw = k.vw; vw > 0; vw -= kt.vw, v += kt.vw) {
-            int tilev = v / tileresv;
-            kt.v = v % tileresv;
-            kt.vw = std::min(vw, tileresv - kt.v);
-            kt.kv = k.kv + v - k.v;
-            for (int u = k.u, uw = k.uw; uw > 0; uw -= kt.uw, u += kt.uw) {
-                int tileu = u / tileresu;
-                kt.u = u % tileresu;
-                kt.uw = std::min(uw, tileresu - kt.u);
-                kt.ku = k.ku + u - k.u;
-                PtexPtr<PtexFaceData> th ( dh->getTile(tilev * ntilesu + tileu) );
-                if (th) {
-                    if (th->isConstant())
-                        kt.applyConst(result, (char*)th->getData()+_firstChanOffset, _dt, _nchan);
-                    else
-                        kt.apply(result, (char*)th->getData()+_firstChanOffset, _dt, _nchan, _ntxchan);
+        if (dh->isConstant()) {
+            k.applyConst(result, (char*)dh->getData()+_firstChanOffset, _dt, _nchan);
+        }
+        else if (dh->isTiled()) {
+            Ptex::Res tileres = dh->tileRes();
+            PtexSeparableKernel kt;
+            kt.res = tileres;
+            int tileresu = tileres.u();
+            int tileresv = tileres.v();
+            int ntilesu = k.res.u() / tileresu;
+            for (int v = k.v, vw = k.vw; vw > 0; vw -= kt.vw, v += kt.vw) {
+                int tilev = v / tileresv;
+                kt.v = v % tileresv;
+                kt.vw = std::min(vw, tileresv - kt.v);
+                kt.kv = k.kv + v - k.v;
+                for (int u = k.u, uw = k.uw; uw > 0; uw -= kt.uw, u += kt.uw) {
+                    int tileu = u / tileresu;
+                    kt.u = u % tileresu;
+                    kt.uw = std::min(uw, tileresu - kt.u);
+                    kt.ku = k.ku + u - k.u;
+                    PtexPtr<PtexFaceData> th ( dh->getTile(tilev * ntilesu + tileu) );
+                    if (th) {
+                        if (th->isConstant())
+                            kt.applyConst(result, (char*)th->getData()+_firstChanOffset, _dt, _nchan);
+                        else
+                            kt.apply(result, (char*)th->getData()+_firstChanOffset, _dt, _nchan, _ntxchan);
+                    }
                 }
             }
         }
-    }
-    else {
-        k.apply(result, (char*)dh->getData()+_firstChanOffset, _dt, _nchan, _ntxchan);
+        else {
+            k.apply(result, (char*)dh->getData()+_firstChanOffset, _dt, _nchan, _ntxchan);
+        }
     }
 
     if (tanvecMode) {
