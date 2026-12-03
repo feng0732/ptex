@@ -919,15 +919,68 @@ class PtexWriter {
         constant. */
     virtual bool writeConstantFace(int faceid, const Ptex::FaceInfo& info, const void* data) = 0;
 
+    /** Write a caller-supplied mipmap reduction (a face data level) for a face.
+
+        The full-resolution face data and its mesh topology (FaceInfo) must still be provided
+        via writeFace() or writeConstantFace().  This method is used to provide one or more
+        lower-resolution mipmap levels computed by the caller instead of relying entirely on the
+        reductions the library generates automatically when the writer is opened with
+        genmipmaps=true.
+
+        Coexistence of caller-supplied and auto-generated levels:
+        - The full-resolution face (level 0) is written with writeFace()/writeConstantFace().
+          All reductions for a given face must be registered with this method *before* its
+          (last) writeFace() call.  Reductions registered afterwards are never applied and
+          cause close() to report an error.  Different faces may be processed independently
+          in any order.
+        - For any level supplied by the caller, the caller's data is stored verbatim and the
+          library will not overwrite it with an auto-generated reduction.
+        - Levels not supplied by the caller are still generated automatically (when the writer
+          is opened with genmipmaps=true); an auto-generated level is reduced from the nearest
+          available higher-resolution level, which may itself be a caller-supplied level.
+        - Reductions may be provided for any subset of the valid levels, in any order among
+          themselves.  Calling writeFace() again for a face discards its previously supplied
+          reductions and resets its whole mip chain; any replacements must then be registered
+          before that writeFace() call.
+
+        The requested resolution must be a symmetric power-of-two reduction of the face
+        resolution given in info, i.e. it must equal info.res with both u and v log2 sizes
+        reduced by the same positive number of levels, and it may not be smaller than 1x1.
+        For triangle meshes the face resolution is isotropic, so only isotropic reductions
+        are possible.  The data layout matches writeFace(): channel-interleaved per texel,
+        v-major order, with an optional row stride in bytes.
+
+        Unlike level 0, caller-supplied reduction data is stored as-is (including any alpha
+        premultiplication); the library does not premultiply or otherwise transform it.
+
+        @param faceid Face index [0..nfaces-1].
+        @param info Face resolution and adjacency information; the same object must later be
+               passed to writeFace()/writeConstantFace() for this face.
+        @param res Resolution of the reduction level to write.
+        @param data Texel data for the reduction level.
+        @param stride Distance between rows, in bytes (if zero, data is assumed packed).
+
+        If an error is encountered while writing, false is returned and an error message can be
+        retrieved when close is called.
+     */
+    virtual bool writeFaceReduction(int faceid, const Ptex::FaceInfo& info,
+                                    const Ptex::Res& res, const void* data, int stride=0) = 0;
+
+    /** Write a caller-supplied constant mipmap reduction for a face.
+
+        Behaves like writeFaceReduction(), but the reduction level is written as a single constant
+        texel value, analogous to writeConstantFace().  The face's level-0 data must still be
+        written with writeFace() or writeConstantFace() using the same info.  See
+        writeFaceReduction() for the coexistence rules for caller-supplied and auto-generated
+        levels.
+     */
+    virtual bool writeConstantFaceReduction(int faceid, const Ptex::FaceInfo& info,
+                                            const Ptex::Res& res, const void* data) = 0;
+
     /** Close the file.  This operation can take some time if mipmaps are being generated.
         If an error occurs while writing, false is returned and an error string
         is written into the error parameter. */
     virtual bool close(Ptex::String& error) = 0;
-
-#if NEW_API
-    virtual bool writeFaceReduction(int faceid, const Ptex::Res& res, const void* data, int stride=0) = 0;
-    virtual bool writeConstantFaceReduction(int faceid, const Ptex::Res& res, const void* data) = 0;
-#endif
 };
 
 

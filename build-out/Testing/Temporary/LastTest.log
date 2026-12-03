@@ -1,0 +1,117 @@
+Start testing: Dec 03 16:44 UTC
+----------------------------------------------------------
+1/5 Testing: wtest
+1/5 Test: wtest
+Command: "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/wtest"
+Directory: /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests
+"wtest" start time: Dec 03 16:44 UTC
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"wtest" end time: Dec 03 16:44 UTC
+"wtest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/5 Testing: rtest
+2/5 Test: rtest
+Command: "/usr/bin/cmake" "-DOUT=/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/rtest.out" "-DDATA=/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/rtestok.dat" "-DCMD=/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/rtest" "-P" "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/compare_test.cmake"
+Directory: /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests
+"rtest" start time: Dec 03 16:44 UTC
+Output:
+----------------------------------------------------------
+Run /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/rtest to produce: /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/rtest.out and compare with: /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/rtestok.dat
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"rtest" end time: Dec 03 16:44 UTC
+"rtest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/5 Testing: ftest
+3/5 Test: ftest
+Command: "/usr/bin/cmake" "-DOUT=/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/ftest.out" "-DDATA=/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/ftestok.dat" "-DCMD=/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/ftest" "-P" "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/compare_test.cmake"
+Directory: /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests
+"ftest" start time: Dec 03 16:44 UTC
+Output:
+----------------------------------------------------------
+Run /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/ftest to produce: /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/ftest.out and compare with: /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/ftestok.dat
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"ftest" end time: Dec 03 16:44 UTC
+"ftest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/5 Testing: halftest
+4/5 Test: halftest
+Command: "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/halftest"
+Directory: /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests
+"halftest" start time: Dec 03 16:44 UTC
+Output:
+----------------------------------------------------------
+Float/double compatibility...
+Float/double compatibility passed
+
+Spot checks...
+Spot checks passed
+
+Bidirectional conversion...
+Bidirectional conversion passed
+
+Infinity conversion...
+Infinity conversion passed
+
+Nan conversion...
+Nan conversion passed
+
+Overflow...
+Overflow passed
+
+Rounding...
+Rounding passed
+
+halftest: all tests passed.
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"halftest" end time: Dec 03 16:44 UTC
+"halftest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/5 Testing: mtest
+5/5 Test: mtest
+Command: "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests/mtest"
+Directory: /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out/src/tests
+"mtest" start time: Dec 03 16:44 UTC
+Output:
+----------------------------------------------------------
+PtexWriter error: reduction resolution must be a symmetric power-of-two reduction of the face resolution (level 1 or higher)
+Ptex file: mtest4.ptx
+PtexWriter error: reduction resolution must be a symmetric power-of-two reduction of the face resolution (level 1 or higher)
+Ptex file: mtest4.ptx
+PtexWriter error: reduction resolution must be a symmetric power-of-two reduction of the face resolution (level 1 or higher)
+Ptex file: mtest4.ptx
+PtexWriter error: faceid out of range
+Ptex file: mtest4.ptx
+PtexWriter error: reductions below 1 pixel not supported
+Ptex file: mtest4.ptx
+PtexWriter error: face 0 has caller-supplied reductions registered after its last writeFace() call; register reductions before writing the level-0 face
+Ptex file: mtest5.ptx
+PtexWriter error: face 0 has caller-supplied reductions but no level-0 face data was written
+Ptex file: mtest6.ptx
+mtest: all custom mipmap reduction tests passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"mtest" end time: Dec 03 16:44 UTC
+"mtest" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 03 16:44 UTC

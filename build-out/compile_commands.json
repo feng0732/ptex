@@ -1,0 +1,158 @@
+[
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexCache.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexCache.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexCache.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexCache.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexFilters.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexFilters.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexFilters.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexFilters.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexHalf.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexHalf.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexHalf.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexHalf.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexReader.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexReader.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexReader.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexReader.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexSeparableFilter.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexSeparableFilter.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexSeparableFilter.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexSeparableFilter.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexSeparableKernel.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexSeparableKernel.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexSeparableKernel.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexSeparableKernel.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexTriangleFilter.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexTriangleFilter.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexTriangleFilter.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexTriangleFilter.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexTriangleKernel.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexTriangleKernel.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexTriangleKernel.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexTriangleKernel.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexUtils.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexUtils.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexUtils.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexUtils.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_static.dir/PtexWriter.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexWriter.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexWriter.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_static.dir/PtexWriter.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexCache.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexCache.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexCache.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexCache.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexFilters.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexFilters.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexFilters.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexFilters.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexHalf.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexHalf.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexHalf.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexHalf.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexReader.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexReader.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexReader.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexReader.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexSeparableFilter.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexSeparableFilter.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexSeparableFilter.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexSeparableFilter.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexSeparableKernel.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexSeparableKernel.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexSeparableKernel.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexSeparableKernel.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexTriangleFilter.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexTriangleFilter.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexTriangleFilter.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexTriangleFilter.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexTriangleKernel.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexTriangleKernel.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexTriangleKernel.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexTriangleKernel.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexUtils.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexUtils.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexUtils.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexUtils.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DLIBDEFLATE_DLL -DPTEX_EXPORTS -DPtex_dynamic_EXPORTS -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexWriter.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexWriter.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex/PtexWriter.cpp",
+  "output": "src/ptex/CMakeFiles/Ptex_dynamic.dir/PtexWriter.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -DPTEX_VER=\"\\\"v2.4.X (01fabe4a857683c08b7c9368f617e850292c0ec3)\\\"\" -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIE -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/utils/CMakeFiles/ptxinfo.dir/ptxinfo.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/utils/ptxinfo.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/utils/ptxinfo.cpp",
+  "output": "src/utils/CMakeFiles/ptxinfo.dir/ptxinfo.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIE -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/tests/CMakeFiles/wtest.dir/wtest.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/wtest.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/wtest.cpp",
+  "output": "src/tests/CMakeFiles/wtest.dir/wtest.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIE -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/tests/CMakeFiles/rtest.dir/rtest.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/rtest.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/rtest.cpp",
+  "output": "src/tests/CMakeFiles/rtest.dir/rtest.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIE -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/tests/CMakeFiles/ftest.dir/ftest.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/ftest.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/ftest.cpp",
+  "output": "src/tests/CMakeFiles/ftest.dir/ftest.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIE -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/tests/CMakeFiles/halftest.dir/halftest.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/halftest.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/halftest.cpp",
+  "output": "src/tests/CMakeFiles/halftest.dir/halftest.cpp.o"
+},
+{
+  "directory": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/build-out",
+  "command": "/usr/bin/c++ -DPTEX_STATIC -I/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/ptex -Wall -Wextra -O3 -DNDEBUG -std=c++17 -fPIE -fvisibility=hidden -Wall -Wextra -pedantic -Wvolatile -o src/tests/CMakeFiles/mtest.dir/mtest.cpp.o -c /srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/mtest.cpp",
+  "file": "/srv/fb2/feng0732/0346-ptex-2-fd6f7eb6/src/tests/mtest.cpp",
+  "output": "src/tests/CMakeFiles/mtest.dir/mtest.cpp.o"
+}
+]

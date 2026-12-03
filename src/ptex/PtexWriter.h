@@ -58,6 +58,10 @@ public:
     virtual bool close(Ptex::String& error);
     virtual bool writeFace(int faceid, const FaceInfo& f, const void* data, int stride);
     virtual bool writeConstantFace(int faceid, const FaceInfo& f, const void* data);
+    virtual bool writeFaceReduction(int faceid, const FaceInfo& info, const Res& res,
+                                    const void* data, int stride=0);
+    virtual bool writeConstantFaceReduction(int faceid, const FaceInfo& info, const Res& res,
+                                            const void* data);
 
     virtual void setBorderModes(Ptex::BorderMode uBorderMode, Ptex::BorderMode vBorderMode)
     {
@@ -111,6 +115,9 @@ private:
     void addToMetaDataBlock(std::vector<std::byte>& dataBlock, const MetaEntry& val);
     void setError(const std::string& error) { _error = error; _ok = false; }
     bool storeFaceInfo(int faceid, FaceInfo& dest, const FaceInfo& src, int flags=0);
+    // Validate a caller-supplied reduction resolution and resolve its mip level
+    // (level 1 == first reduction).  Returns false (and sets an error) if invalid.
+    bool resolveReductionLevel(int faceid, const FaceInfo& info, const Res& res, int& level);
     void finish();
     void flagConstantNeighorhoods();
     void storeConstValue(int faceid, const void* data, int stride, Res res);
@@ -137,9 +144,21 @@ private:
     std::vector<uint32_t> _faceids_r;     // faceid indexed by rfaceid
 
     static const int MinReductionLog2 =2; // log2(minimum reduction size) - can tune
+
+    // A caller-supplied mipmap reduction level, stored as uncompressed packed
+    // texels (v-major, channel-interleaved).  Constant reductions are stored
+    // as a single texel and flagged via isConstant.
+    struct CustomReduction {
+        Res res;
+        bool isConstant;
+        std::vector<std::byte> data;
+        CustomReduction() : res(), isConstant(false) {}
+    };
     struct FaceRec {
         std::vector<std::vector<std::byte>> faceData; // compressed face data, including reductions
         std::vector<FaceDataHeader> fdh;  // face data headers
+        // caller-supplied reductions, keyed by mip level (level >= 1)
+        std::map<int, CustomReduction> customReductions;
         Mutex mutex;
     };
     std::vector<FaceRec> _faces;          // compressed data for each face

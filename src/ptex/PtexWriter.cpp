@@ -614,30 +614,39 @@ bool PtexMainWriter::writeFace(int faceid, const FaceInfo& f, const void* data, 
 {
     if (!_ok) return false;
 
-    FaceRec& face = _faces[faceid];
-    AutoMutex lock(face.mutex);
-
-    // reset face data in case it was written previously
-    face.faceData.clear();
-    face.fdh.clear();
-
-    // auto-compute stride
+    // auto-compute stride (needed for the constant test below as well)
     if (stride == 0) stride = f.res.u()*_pixelSize;
 
-    // handle constant case
+    // handle constant case before locking: writeConstantFace acquires the
+    // face lock itself, and the mutex is non-recursive
     if (PtexUtils::isConstant(data, stride, f.res.u(), f.res.v(), _pixelSize)) {
         return writeConstantFace(faceid, f, data);
     }
+
+    FaceRec& face = _faces[faceid];
+    AutoMutex lock(face.mutex);
+
+    // reset face data in case it was written previously.  Pending caller-supplied
+    // reductions are intentionally kept: they are registered before this call and
+    // consumed below; after consumption they are cleared, so a rewrite of the face
+    // naturally starts with no custom reductions.
+    face.faceData.clear();
+    face.fdh.clear();
 
     // non-constant case, ...
 
     // check and store face info
     if (!storeFaceInfo(faceid, _faceinfo[faceid], f)) return false;
 
-    // determine how many mipmap levels for face
+    // determine how many mipmap levels for face: the auto-generated chain plus
+    // any extra (or overriding) levels supplied by the caller
     int nlevels = 1;
     if (_genmipmaps) {
         nlevels += std::max(0, std::min(f.res.ulog2, f.res.vlog2) - MinReductionLog2);
+    }
+    for (std::map<int, CustomReduction>::const_iterator it = face.customReductions.begin();
+         it != face.customReductions.end(); ++it) {
+        nlevels = std::max(nlevels, it->first + 1);
     }
     face.faceData.resize(nlevels);
     face.fdh.resize(nlevels);
@@ -660,20 +669,49 @@ bool PtexMainWriter::writeFace(int faceid, const FaceInfo& f, const void* data, 
         data = premultData.data();
     }
 
-    // generate reductions (as needed)
+    // generate reductions (as needed); a caller-supplied level replaces the
+    // auto-generated one and becomes the source for the next auto reduction.
+    // Once a caller-supplied constant level is reached, every deeper level is
+    // just the same constant and is filled rather than reduced (the source
+    // buffer holds only one texel).
     libdeflate_compressor* compressor = getCompressor();
+    const void* constTexel = 0;
     for (int level = 1; level < nlevels; level++) {
         Ptex::Res nextres((int8_t)(res.ulog2-1), (int8_t)(res.vlog2-1));
-        face.faceData[level].resize(nextres.size64() * _pixelSize);
-        int dstride = nextres.u() * _pixelSize;
-        _reduceFn(data, stride, res.u(), res.v(), face.faceData[level].data(), dstride, datatype(), _header.nchannels);
+        std::map<int, CustomReduction>::iterator custom = face.customReductions.find(level);
+        if (custom != face.customReductions.end()) {
+            // store caller data verbatim (already packed at the right resolution)
+            face.faceData[level] = custom->second.data;
+            if (custom->second.isConstant) constTexel = custom->second.data.data();
+            else constTexel = 0;
+        } else if (constTexel) {
+            // extend the caller-supplied constant through this auto-generated level
+            face.faceData[level].resize(nextres.size64() * _pixelSize);
+            int dstride = nextres.u() * _pixelSize;
+            PtexUtils::fill(constTexel, face.faceData[level].data(), dstride,
+                            nextres.u(), nextres.v(), _pixelSize);
+        } else {
+            face.faceData[level].resize(nextres.size64() * _pixelSize);
+            int dstride = nextres.u() * _pixelSize;
+            _reduceFn(data, stride, res.u(), res.v(), face.faceData[level].data(), dstride,
+                      datatype(), _header.nchannels);
+        }
         data = face.faceData[level].data();
-        stride = dstride;
+        stride = nextres.u() * _pixelSize;
         res = nextres;
     }
 
-    // compute and store constant value from last level (note: level 0 would be more accurate, but slower)
-    storeConstValue(faceid, data, stride, res);
+    // compute and store constant value for the face.  If the final level is a
+    // caller-supplied constant, its single texel is the constant value and is
+    // copied as-is (the buffer only holds one texel, so it cannot be averaged);
+    // otherwise it is averaged from the last (auto-generated) level.
+    std::map<int, CustomReduction>::iterator lastCustom = face.customReductions.find(nlevels - 1);
+    if (lastCustom != face.customReductions.end() && lastCustom->second.isConstant) {
+        memcpy(&_constdata[faceid*_pixelSize], lastCustom->second.data.data(), _pixelSize);
+    } else {
+        // note: level 0 would be more accurate, but slower
+        storeConstValue(faceid, data, stride, res);
+    }
 
     // free premultData (if allocated) as it is no longer needed
     premultData.clear();
@@ -681,12 +719,23 @@ bool PtexMainWriter::writeFace(int faceid, const FaceInfo& f, const void* data, 
 
     // compress face data for each level
     for (int level = 0; level < nlevels; level++) {
-        Ptex::Res res((int8_t)(f.res.ulog2-level), (int8_t)(f.res.vlog2-level));
+        Ptex::Res levelres((int8_t)(f.res.ulog2-level), (int8_t)(f.res.vlog2-level));
         std::vector<std::byte> compressedData;
-        compressFaceData(compressor, compressedData, face.fdh[level], res, face.faceData[level].data());
+        std::map<int, CustomReduction>::iterator custom = face.customReductions.find(level);
+        if (custom != face.customReductions.end() && custom->second.isConstant) {
+            // caller-supplied constant reduction: emit a constant block
+            compressedData.assign(custom->second.data.begin(), custom->second.data.end());
+            face.fdh[level].set(_pixelSize, enc_constant);
+        } else {
+            compressFaceData(compressor, compressedData, face.fdh[level],
+                             levelres, face.faceData[level].data());
+        }
         face.faceData[level] = std::move(compressedData);
     }
     releaseCompressor(compressor);
+
+    // caller data has been consumed into the compressed face records
+    face.customReductions.clear();
 
     return true;
 }
@@ -696,12 +745,104 @@ bool PtexMainWriter::writeConstantFace(int faceid, const FaceInfo& f, const void
 {
     if (!_ok) return 0;
 
+    FaceRec& face = _faces[faceid];
+    AutoMutex lock(face.mutex);
+
+    // reset face data in case it was written previously
+    face.faceData.clear();
+    face.fdh.clear();
+    face.customReductions.clear();
+
     // check and store face info
     if (!storeFaceInfo(faceid, _faceinfo[faceid], f, FaceInfo::flag_constant)) return 0;
 
     // store face value in constant block
     memcpy(&_constdata[faceid*_pixelSize], data, _pixelSize);
     return 1;
+}
+
+
+bool PtexMainWriter::resolveReductionLevel(int faceid, const FaceInfo& info, const Res& res,
+                                           int& level)
+{
+    if (faceid < 0 || size_t(faceid) >= _header.nfaces) {
+        setError("PtexWriter error: faceid out of range");
+        return false;
+    }
+
+    if (_header.meshtype == mt_triangle && (info.res.ulog2 != info.res.vlog2)) {
+        setError("PtexWriter error: asymmetric face res not supported for triangle textures");
+        return false;
+    }
+
+    const Res& faceRes = info.res;
+
+    // reductions must be symmetric: the same positive number of levels removed from u and v
+    int redu = faceRes.ulog2 - res.ulog2;
+    int redv = faceRes.vlog2 - res.vlog2;
+    if (redu <= 0 || redv <= 0 || redu != redv) {
+        setError("PtexWriter error: reduction resolution must be a symmetric power-of-two "
+                 "reduction of the face resolution (level 1 or higher)");
+        return false;
+    }
+
+    if (_header.meshtype == mt_triangle && res.ulog2 != res.vlog2) {
+        setError("PtexWriter error: asymmetric face res not supported for triangle textures");
+        return false;
+    }
+
+    // res must not be smaller than 1x1
+    if (res.ulog2 < 0 || res.vlog2 < 0) {
+        setError("PtexWriter error: reductions below 1 pixel not supported");
+        return false;
+    }
+
+    level = redu;
+    return true;
+}
+
+
+bool PtexMainWriter::writeFaceReduction(int faceid, const FaceInfo& info, const Res& res,
+                                        const void* data, int stride)
+{
+    if (!_ok) return false;
+
+    int level;
+    if (!resolveReductionLevel(faceid, info, res, level)) return false;
+
+    FaceRec& face = _faces[faceid];
+    AutoMutex lock(face.mutex);
+
+    // auto-compute stride and copy the caller's texels into a packed, owned buffer
+    int rowlen = res.u() * _pixelSize;
+    if (stride == 0) stride = rowlen;
+
+    CustomReduction& cr = face.customReductions[level];
+    cr.res = res;
+    cr.isConstant = false;
+    cr.data.resize(size_t(rowlen) * res.v());
+    PtexUtils::copy(data, stride, cr.data.data(), rowlen, res.v(), rowlen);
+    return true;
+}
+
+
+bool PtexMainWriter::writeConstantFaceReduction(int faceid, const FaceInfo& info, const Res& res,
+                                                const void* data)
+{
+    if (!_ok) return false;
+
+    int level;
+    if (!resolveReductionLevel(faceid, info, res, level)) return false;
+
+    FaceRec& face = _faces[faceid];
+    AutoMutex lock(face.mutex);
+
+    CustomReduction& cr = face.customReductions[level];
+    cr.res = res;
+    cr.isConstant = true;
+    cr.data.resize(_pixelSize);
+    memcpy(cr.data.data(), data, _pixelSize);
+    return true;
 }
 
 
@@ -720,6 +861,25 @@ void PtexMainWriter::storeConstValue(int faceid, const void* data, int stride, R
 
 void PtexMainWriter::finish()
 {
+    // any caller-supplied reductions left unconsumed indicate a usage error:
+    // either the level-0 face was never written, or the reduction was registered
+    // after the face's (last) writeFace() call and thus never applied
+    for (uint32_t faceid = 0; faceid < _header.nfaces; faceid++) {
+        if (!_faces[faceid].customReductions.empty()) {
+            std::stringstream str;
+            if (_faces[faceid].faceData.empty()) {
+                str << "PtexWriter error: face " << faceid
+                    << " has caller-supplied reductions but no level-0 face data was written";
+            } else {
+                str << "PtexWriter error: face " << faceid
+                    << " has caller-supplied reductions registered after its last writeFace() "
+                       "call; register reductions before writing the level-0 face";
+            }
+            setError(str.str());
+            return;
+        }
+    }
+
     uint32_t nfaces = _header.nfaces;
     // copy missing faces from _reader
     if (_reader) {
@@ -764,8 +924,16 @@ void PtexMainWriter::finish()
         }
     }
 
-    // generate "rfaceids", reduction faceids, which are faceids reordered by decreasing smaller dimension
-    if (_genmipmaps) {
+    // generate "rfaceids", reduction faceids, which are faceids reordered by decreasing smaller
+    // dimension.  They are needed whenever the file contains reduction levels, whether those
+    // levels were auto-generated or supplied by the caller via writeFaceReduction().
+    bool hasReductions = _genmipmaps;
+    if (!hasReductions) {
+        for (uint32_t faceid = 0; faceid < nfaces; faceid++) {
+            if (_faces[faceid].faceData.size() > 1) { hasReductions = true; break; }
+        }
+    }
+    if (hasReductions) {
         _rfaceids.resize(nfaces);
         _faceids_r.resize(nfaces);
         PtexUtils::genRfaceids(&_faceinfo[0], nfaces, &_rfaceids[0], &_faceids_r[0]);
