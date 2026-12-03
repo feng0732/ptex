@@ -869,6 +869,45 @@ class PtexWriter {
     PTEXAPI
     static bool applyEdits(const char* path, Ptex::String& error);
 
+    /** Generate a reduced-resolution proxy of an existing ptex texture.
+
+        The source texture is read and written out to the specified path with
+        the per-face resolution limited by the given maximum.  Each face whose
+        resolution exceeds the limit is reduced (in powers of two) so that
+        neither its u nor its v resolution is larger than the corresponding
+        limit; faces already within the limit are copied unchanged.
+
+        The resulting file is an ordinary ptex texture:
+
+          - The mesh type, data type, number of channels, and alpha channel
+            are preserved exactly, so the same alpha convention (unmultiplied
+            base data with premultiplied reductions) applies.  Reduction is
+            performed with the same box filters the library uses to generate
+            mipmaps, and the mipmaps of the proxy are regenerated.
+          - The face count and per-face adjacency (adjacent faces and edges)
+            and subface flags are preserved unchanged; only the resolutions
+            stored in the face info are lowered.
+          - The u/v border modes and edge filter mode are copied from the
+            source, so filtering across edges and beyond the mesh border
+            behaves identically.
+          - All meta data entries are copied to the proxy.
+
+        Asymmetric (anisotropic) resolutions are supported for quad meshes;
+        for triangle meshes the u and v resolutions are always equal, so the
+        smaller of the two limit values is applied to both dimensions.  A
+        limit with a negative log2 resolution is rejected.
+
+        @param inputPath Path of the source ptex texture.
+        @param outputPath Path of the proxy texture to be written.
+        @param maxRes Maximum per-face resolution (in texels); each face is
+                      reduced so that its resolution does not exceed this.
+        @param error String containing an error message if the operation fails.
+        @return True if the proxy was written successfully, false otherwise.
+     */
+    PTEXAPI
+    static bool reduce(const char* inputPath, const char* outputPath,
+                       Ptex::Res maxRes, Ptex::String& error);
+
     /** Release resources held by this pointer (pointer becomes invalid). */
     virtual void release() = 0;
 

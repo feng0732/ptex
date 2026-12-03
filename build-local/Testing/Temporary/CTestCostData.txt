@@ -1,0 +1,6 @@
+wtest 5 0.00480806
+rtest 5 0.00806274
+ftest 5 0.00556716
+halftest 5 0.0626236
+reducetest 5 0.0347606
+---

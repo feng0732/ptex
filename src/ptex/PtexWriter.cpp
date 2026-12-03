@@ -94,6 +94,94 @@ namespace {
 
         return 1;
     }
+
+
+    // Reduce packed, non-constant face data from srcRes to dstRes.
+    // Both resolutions must be powers of two, with dstRes <= srcRes in both
+    // dimensions.  The same reduction functions used for mipmap generation are
+    // applied, so the results match the library's own reductions exactly.
+    // Returns true on success; on failure, an error message is set.
+    bool reduceFaceData(Ptex::MeshType meshType, Ptex::DataType dt, int nchannels,
+                        const void* srcData, Ptex::Res srcRes, Ptex::Res dstRes,
+                        std::vector<std::byte>& dstData, Ptex::String& error)
+    {
+        if (dstRes.ulog2 < 0 || dstRes.vlog2 < 0) {
+            error = "PtexWriter::reduce error: resolution limit below 1 texel";
+            return false;
+        }
+
+        int pixelSize = DataSize(dt) * nchannels;
+        Res res = srcRes;
+        size_t size = res.size64() * pixelSize;
+
+        // work in a local buffer so the caller's source data is left untouched
+        std::vector<std::byte> current(size);
+        memcpy(current.data(), srcData, size);
+
+        const void* data = current.data();
+        int stride = res.u() * pixelSize;
+
+        if (meshType == mt_triangle) {
+            // triangle textures are always symmetric
+            if (dstRes.ulog2 != dstRes.vlog2 ||
+                srcRes.ulog2 - dstRes.ulog2 != srcRes.vlog2 - dstRes.vlog2) {
+                error = "PtexWriter::reduce error: asymmetric reductions not supported for triangle mesh";
+                return false;
+            }
+            while (res.ulog2 > dstRes.ulog2) {
+                Res nextRes((int8_t)(res.ulog2 - 1), (int8_t)(res.vlog2 - 1));
+                dstData.resize(nextRes.size64() * pixelSize);
+                PtexUtils::reduceTri(data, stride, res.u(), res.v(),
+                                     dstData.data(), nextRes.u() * pixelSize,
+                                     dt, nchannels);
+                current.swap(dstData);
+                data = current.data();
+                stride = nextRes.u() * pixelSize;
+                res = nextRes;
+            }
+        }
+        else {
+            // reduce symmetrically while both dimensions exceed the limit,
+            // then reduce the remaining (larger) dimension independently
+            while (res.ulog2 > dstRes.ulog2 && res.vlog2 > dstRes.vlog2) {
+                Res nextRes((int8_t)(res.ulog2 - 1), (int8_t)(res.vlog2 - 1));
+                dstData.resize(nextRes.size64() * pixelSize);
+                PtexUtils::reduce(data, stride, res.u(), res.v(),
+                                  dstData.data(), nextRes.u() * pixelSize,
+                                  dt, nchannels);
+                current.swap(dstData);
+                data = current.data();
+                stride = nextRes.u() * pixelSize;
+                res = nextRes;
+            }
+            while (res.ulog2 > dstRes.ulog2) {
+                Res nextRes((int8_t)(res.ulog2 - 1), res.vlog2);
+                dstData.resize(nextRes.size64() * pixelSize);
+                PtexUtils::reduceu(data, stride, res.u(), res.v(),
+                                   dstData.data(), nextRes.u() * pixelSize,
+                                   dt, nchannels);
+                current.swap(dstData);
+                data = current.data();
+                stride = nextRes.u() * pixelSize;
+                res = nextRes;
+            }
+            while (res.vlog2 > dstRes.vlog2) {
+                Res nextRes(res.ulog2, (int8_t)(res.vlog2 - 1));
+                dstData.resize(nextRes.size64() * pixelSize);
+                PtexUtils::reducev(data, stride, res.u(), res.v(),
+                                   dstData.data(), nextRes.u() * pixelSize,
+                                   dt, nchannels);
+                current.swap(dstData);
+                data = current.data();
+                stride = nextRes.u() * pixelSize;
+                res = nextRes;
+            }
+        }
+
+        // hand the reduced buffer back to the caller
+        dstData.swap(current);
+        return true;
+    }
 }
 
 
@@ -176,6 +264,91 @@ bool PtexWriter::applyEdits(const char*, Ptex::String&)
 {
     // This function is obsolete
     return 1;
+}
+
+
+bool PtexWriter::reduce(const char* inputPath, const char* outputPath,
+                        Ptex::Res maxRes, Ptex::String& error)
+{
+    // validate the resolution limit up front (negative log2 values are
+    // reserved / invalid for an actual texture)
+    if (maxRes.ulog2 < 0 || maxRes.vlog2 < 0) {
+        error = "PtexWriter::reduce error: invalid resolution limit";
+        return false;
+    }
+
+    // open the source texture; request unmultiplied data so that the alpha
+    // convention of the original file is preserved (the writer premultiplies
+    // the generated reductions itself, just as for any newly authored file)
+    PtexPtr<PtexTexture> tex(PtexTexture::open(inputPath, error, /*premultiply=*/false));
+    if (!tex) return false;
+
+    const MeshType mt = tex->meshType();
+    const DataType dt = tex->dataType();
+    const int nchannels = tex->numChannels();
+    const int alphachan = tex->alphaChannel();
+    const int nfaces = tex->numFaces();
+    const int pixelSize = DataSize(dt) * nchannels;
+
+    // triangle faces always have equal u and v resolutions, so apply the
+    // smaller of the two limits to both dimensions
+    Res effectiveMax = maxRes;
+    if (mt == mt_triangle) {
+        int8_t limit = std::min(maxRes.ulog2, maxRes.vlog2);
+        effectiveMax = Res(limit, limit);
+    }
+
+    // open the proxy writer with regenerated mipmaps so the output is a
+    // fully self-contained, ordinary ptex texture
+    PtexWriter* writer = PtexWriter::open(outputPath, mt, dt, nchannels,
+                                          alphachan, nfaces, error,
+                                          /*genmipmaps=*/true);
+    if (!writer) return false;
+
+    // preserve border filtering, edge filtering, and texture meta data
+    writer->setBorderModes(tex->uBorderMode(), tex->vBorderMode());
+    writer->setEdgeFilterMode(tex->edgeFilterMode());
+    PtexPtr<PtexMetaData> meta(tex->getMetaData());
+    if (meta) writer->writeMeta(meta);
+
+    bool ok = true;
+    for (int faceid = 0; faceid < nfaces && ok; faceid++) {
+        const FaceInfo& info = tex->getFaceInfo(faceid);
+
+        // clamp the face resolution to the limit, keeping adjacency and
+        // flags intact (storeFaceInfo below retains the subface flag)
+        FaceInfo faceInfo = info;
+        faceInfo.res.clamp(effectiveMax);
+
+        if (info.isConstant()) {
+            // constant faces store a single texel; copy it unchanged while
+            // recording the (possibly lowered) logical resolution
+            ok = writer->writeConstantFace(faceid, faceInfo, tex->getConstantData(faceid));
+            continue;
+        }
+
+        if (faceInfo.res == info.res) {
+            // already within the limit: pass the full-resolution data through
+            std::vector<std::byte> data(info.res.size64() * pixelSize);
+            tex->getData(faceid, data.data(), 0);
+            ok = writer->writeFace(faceid, faceInfo, data.data());
+            continue;
+        }
+
+        // read the full-resolution (possibly tiled) face as packed data and
+        // reduce it with the library's own reduction functions
+        std::vector<std::byte> srcData(info.res.size64() * pixelSize);
+        tex->getData(faceid, srcData.data(), 0);
+
+        std::vector<std::byte> dstData;
+        ok = reduceFaceData(mt, dt, nchannels, srcData.data(), info.res,
+                            faceInfo.res, dstData, error);
+        if (ok) ok = writer->writeFace(faceid, faceInfo, dstData.data());
+    }
+
+    if (ok) ok = writer->close(error);
+    writer->release();
+    return ok;
 }
 
 

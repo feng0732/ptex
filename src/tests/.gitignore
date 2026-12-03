@@ -5,3 +5,5 @@ ftest.dat
 halftest
 rtest
 rtest.dat
+reducetest
+reduce_*.ptx
